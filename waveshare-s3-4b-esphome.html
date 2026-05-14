@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waveshare ESP32-S3-Touch-LCD-4B — Configuration ESPHome</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #242736;
+    --border: #2e3347;
+    --text: #e2e8f0;
+    --muted: #8892a4;
+    --accent: #6366f1;
+    --accent2: #22d3ee;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --success: #22c55e;
+    --code-bg: #0d1117;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .hero {
+    background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .hero h1 { font-size: 2rem; font-weight: 700; margin-bottom: .5rem; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 1.1rem; }
+  .badge {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: .2rem .75rem;
+    font-size: .8rem;
+    margin: .25rem;
+    color: var(--muted);
+  }
+  .badge.ok { border-color: var(--success); color: var(--success); }
+  .badge.warn { border-color: var(--warn); color: var(--warn); }
+  .badges { margin-top: 1rem; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 2rem; }
+
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 2.5rem 0 1rem;
+    color: var(--accent2);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  h2::before { content: ''; display: block; width: 3px; height: 1.2em; background: var(--accent); border-radius: 2px; }
+  h3 { font-size: 1rem; font-weight: 600; margin: 1.5rem 0 .5rem; color: var(--text); }
+
+  p { color: var(--muted); margin-bottom: .75rem; }
+  strong { color: var(--text); }
+  ul, ol { color: var(--muted); padding-left: 1.5rem; margin: .5rem 0 .75rem; }
+  li { margin: .3rem 0; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  @media (max-width: 640px) { .grid, .grid-3 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+  }
+  .card h4 { font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: .75rem; }
+  .card table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  .card table td { padding: .3rem 0; border-bottom: 1px solid var(--border); }
+  .card table td:first-child { color: var(--muted); }
+  .card table td:last-child { text-align: right; font-family: monospace; color: var(--accent2); }
+  .card table tr:last-child td { border-bottom: none; }
+
+  .alert {
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+    border-left: 3px solid;
+    font-size: .9rem;
+  }
+  .alert.warn { background: #1c1700; border-color: var(--warn); }
+  .alert.danger { background: #1c0606; border-color: var(--danger); }
+  .alert.info { background: #061218; border-color: var(--accent2); }
+  .alert.success { background: #061206; border-color: var(--success); }
+  .alert strong { display: block; margin-bottom: .25rem; }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    overflow-x: auto;
+    font-size: .82rem;
+    line-height: 1.6;
+    margin: 1rem 0;
+  }
+  code { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+  pre code { color: #e2e8f0; }
+
+  .comment { color: #6b7280; }
+  .key { color: #93c5fd; }
+  .val { color: #86efac; }
+  .str { color: #fcd34d; }
+  .num { color: #f9a8d4; }
+  .bool { color: #fb923c; }
+  .hex { color: #c084fc; }
+
+  .bug-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 1rem 0;
+    overflow: hidden;
+  }
+  .bug-header {
+    background: var(--surface2);
+    padding: .75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .9rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  .bug-body { padding: 1rem 1.25rem; font-size: .88rem; color: var(--muted); }
+  .bug-body p { margin-bottom: .5rem; }
+
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 1rem 0;
+    font-size: .88rem;
+  }
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: .6rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-bottom: none;
+  }
+  .flow-step:first-child { border-radius: 8px 8px 0 0; }
+  .flow-step:last-child { border-bottom: 1px solid var(--border); border-radius: 0 0 8px 8px; }
+  .flow-icon { font-size: 1rem; flex-shrink: 0; margin-top: .1rem; }
+  .flow-text { color: var(--muted); }
+  .flow-text strong { color: var(--text); }
+
+  table.plain { width: 100%; border-collapse: collapse; font-size: .88rem; margin: 1rem 0; }
+  table.plain th { text-align: left; color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; padding: .4rem .75rem; border-bottom: 1px solid var(--border); }
+  table.plain td { padding: .5rem .75rem; border-bottom: 1px solid var(--border); color: var(--muted); }
+  table.plain td:first-child { color: var(--text); font-weight: 500; }
+  table.plain td code { font-family: monospace; color: var(--accent2); font-size: .85em; }
+  table.plain tr:last-child td { border-bottom: none; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .8rem;
+    padding: 2rem;
+    border-top: 1px solid var(--border);
+    margin-top: 3rem;
+  }
+
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin: 1.5rem 0;
+  }
+  .toc h3 { margin-top: 0; color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; }
+  .toc ol { padding-left: 1.25rem; }
+  .toc li { margin: .3rem 0; }
+  .toc a { color: var(--accent2); text-decoration: none; font-size: .9rem; }
+  .toc a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Waveshare <span>ESP32-S3-Touch-LCD-4B</span></h1>
+  <p>Satellite vocal Home Assistant — ESPHome avec interface LVGL tactile</p>
+  <div class="badges">
+    <span class="badge ok">ESPHome 2026.4.x</span>
+    <span class="badge ok">ESP-IDF framework</span>
+    <span class="badge ok">LVGL UI</span>
+    <span class="badge ok">Voice Satellite HA</span>
+    <span class="badge warn">3 bugs documentés</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="toc">
+    <h3>Sommaire</h3>
+    <ol>
+      <li><a href="#hardware">Carte et composants</a></li>
+      <li><a href="#bugs">Bugs ESPHome connus</a></li>
+      <li><a href="#display">Configuration display et rétroéclairage</a></li>
+      <li><a href="#audio">Configuration audio I2S</a></li>
+      <li><a href="#voice">Voice Satellite — pipeline I2S partagé</a></li>
+      <li><a href="#lvgl">Interface LVGL</a></li>
+      <li><a href="#buttons">Boutons physiques et volume</a></li>
+      <li><a href="#ha">Entités Home Assistant</a></li>
+      <li><a href="#i18n">Internationalisation FR/EN</a></li>
+      <li><a href="#sleep">Veille écran</a></li>
+      <li><a href="#tips">Dépannage</a></li>
+    </ol>
+  </div>
+
+  <!-- ─── HARDWARE ─────────────────────────────────────────────────── -->
+  <h2 id="hardware">Carte et composants</h2>
+  <p>La Waveshare ESP32-S3-Touch-LCD-4B est une board tout-en-un avec display circulaire 480×480, touch capacitif, audio complet (micro + speaker), IO expander TCA9554 et PSRAM 8 Mo.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h4>SoC &amp; mémoire</h4>
+      <table>
+        <tr><td>MCU</td><td>ESP32-S3</td></tr>
+        <tr><td>Flash</td><td>16 MB</td></tr>
+        <tr><td>PSRAM</td><td>8 MB octal 80 MHz</td></tr>
+        <tr><td>CPU</td><td>2 cœurs 240 MHz</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h4>Display</h4>
+      <table>
+        <tr><td>Contrôleur</td><td>ST7701S</td></tr>
+        <tr><td>Interface</td><td>RGB 16-bit parallèle</td></tr>
+        <tr><td>Init</td><td>SPI 3 fils via TCA9554</td></tr>
+        <tr><td>Résolution</td><td>480 × 480 px</td></tr>
+        <tr><td>PCLK</td><td>16 MHz</td></tr>
+        <tr><td>Rétroéclairage</td><td>GPIO4 LEDC <strong>active-low</strong></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h4>IO Expander — TCA9554 (0x20)</h4>
+      <table>
+        <tr><td>EXIO0</td><td>SPI CS (display init)</td></tr>
+        <tr><td>EXIO1</td><td>SPI MOSI (display init)</td></tr>
+        <tr><td>EXIO2</td><td>SPI CLK (display init)</td></tr>
+        <tr><td>EXIO3</td><td>Enable ampli speaker</td></tr>
+        <tr><td>EXIO4</td><td>Bouton Vol Up</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h4>Touch</h4>
+      <table>
+        <tr><td>Contrôleur</td><td>GT911</td></tr>
+        <tr><td>I2C adresse</td><td>0x14</td></tr>
+        <tr><td>SDA / SCL</td><td>GPIO47 / GPIO48</td></tr>
+        <tr><td>INT / RST</td><td>Non connecté</td></tr>
+        <tr><td>Update interval</td><td>20 ms</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h4>Audio — Microphone</h4>
+      <table>
+        <tr><td>Codec</td><td>ES7210 (ADC 4 canaux)</td></tr>
+        <tr><td>I2C adresse</td><td>0x40</td></tr>
+        <tr><td>I2S DIN</td><td>GPIO15</td></tr>
+        <tr><td>BCLK / WS / MCLK</td><td>16 / 7 / 5</td></tr>
+        <tr><td>Canal actif</td><td>left</td></tr>
+        <tr><td>Gain</td><td>33 dB</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h4>Audio — Speaker</h4>
+      <table>
+        <tr><td>Codec</td><td>ES8311 (DAC)</td></tr>
+        <tr><td>I2C adresse</td><td>0x18</td></tr>
+        <tr><td>I2S DOUT</td><td>GPIO6</td></tr>
+        <tr><td>BCLK / WS / MCLK</td><td>partagés avec ES7210</td></tr>
+        <tr><td>Ampli enable</td><td>TCA9554 EXIO3</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin:1rem 0">
+    <h4>GPIO — Résumé</h4>
+    <table>
+      <tr><td>GPIO0</td><td>Bouton Vol Down (pull-up interne, active-low)</td></tr>
+      <tr><td>GPIO4</td><td>Rétroéclairage LEDC PWM (active-low → inverted: true)</td></tr>
+      <tr><td>GPIO5</td><td>I2S MCLK</td></tr>
+      <tr><td>GPIO6</td><td>I2S DOUT (speaker ES8311)</td></tr>
+      <tr><td>GPIO7</td><td>I2S WS/LRCLK</td></tr>
+      <tr><td>GPIO9</td><td>RGB PCLK</td></tr>
+      <tr><td>GPIO15</td><td>I2S DIN (microphone ES7210)</td></tr>
+      <tr><td>GPIO16</td><td>I2S BCLK</td></tr>
+      <tr><td>GPIO17</td><td>RGB DE</td></tr>
+      <tr><td>GPIO33–37</td><td>PSRAM octal — ne pas utiliser</td></tr>
+      <tr><td>GPIO47 / 48</td><td>I2C SDA / SCL</td></tr>
+      <tr><td>GPIO46 / GPIO3</td><td>RGB HSYNC / VSYNC (strapping pins — warnings normaux)</td></tr>
+    </table>
+  </div>
+
+  <!-- ─── BUGS ──────────────────────────────────────────────────────── -->
+  <h2 id="bugs">Bugs ESPHome connus</h2>
+
+  <div class="bug-box">
+    <div class="bug-header">🐛 Bug 1 — ESPHome sélectionne le Hardware SPI pour les pins IO expander</div>
+    <div class="bug-body">
+      <p><code>validate_hw_pins()</code> dans <code>spi/__init__.py</code> retourne <code>True</code> si <code>pin_no &gt;= 0</code>, ce qui est le cas pour les pins PCA9554 (0, 1, 2). ESPHome sélectionne alors le Hardware SPI, qui ne peut pas piloter un IO expander — l'écran reste noir.</p>
+      <p><strong>Fix :</strong> forcer <code>interface: software</code> dans le bloc <code>spi:</code>.</p>
+    </div>
+  </div>
+
+  <div class="bug-box">
+    <div class="bug-header">🐛 Bug 2 — PCA9554 setup() remet tous les pins en INPUT</div>
+    <div class="bug-body">
+      <p>PCA9554 (priorité 250) écrit <code>0xFF</code> dans le CONFIG_REG au boot, remettant tous les pins en INPUT — y compris CLK et MOSI que le composant SPI (priorité 600, donc initialisé avant) avait mis en OUTPUT. Résultat : <code>digital_write()</code> dans <code>on_boot</code> n'a aucun effet.</p>
+      <p><strong>Fix :</strong> appeler <code>-&gt;setup()</code> sur chaque pin PCA9554 SPI en tout début de la lambda <code>on_boot priority: 200</code> pour les forcer en OUTPUT avant le bit-bang.</p>
+    </div>
+  </div>
+
+  <div class="bug-box">
+    <div class="bug-header">🐛 Bug 3 — Ternaire const char* dans lvgl.label.update text: !lambda</div>
+    <div class="bug-body">
+      <p>ESPHome appelle <code>.c_str()</code> sur le retour d'une lambda <code>text: !lambda</code>. Un ternaire <code>condition ? "A" : "B"</code> retourne <code>const char*</code> qui n'a pas de méthode <code>.c_str()</code> → erreur de compilation.</p>
+      <p><strong>Fix :</strong> envelopper le retour dans <code>std::string(...)</code> :<br>
+      <code>return std::string(id(language)==0 ? "Texte FR" : "Text EN");</code></p>
+    </div>
+  </div>
+
+  <div class="bug-box">
+    <div class="bug-header">⚠️ Limitation — Bus I2S partagé mic/speaker</div>
+    <div class="bug-body">
+      <p>ES7210 (micro) et ES8311 (speaker) partagent le même bus I2S (BCLK=16, WS=7, MCLK=5). Un seul peut être actif à la fois. Le micro_wake_word doit être stoppé avant que le speaker démarre, et ne peut redémarrer qu'après que le speaker soit entièrement arrêté.</p>
+      <p><strong>Fix :</strong> stopper mww dans <code>on_tts_stream_start</code>, et utiliser <code>on_idle</code> (déclenché quand le speaker termine réellement) pour le relancer — <em>pas</em> <code>on_end</code> ni <code>on_tts_stream_end</code> qui se déclenchent avant la fin du speaker.</p>
+    </div>
+  </div>
+
+  <!-- ─── DISPLAY ───────────────────────────────────────────────────── -->
+  <h2 id="display">Configuration display et rétroéclairage</h2>
+
+  <p>L'init du ST7701S passe par 3 fils SPI bit-bang sur le TCA9554. La séquence complète doit être exécutée dans <code>on_boot priority: 200</code> (après PCA9554, avant WiFi).</p>
+
+  <div class="alert warn">
+    <strong>Rétroéclairage active-low</strong>
+    Sur ce board, le signal backlight est inversé. Sans <code>inverted: true</code> sur le output LEDC, la luminosité est inversée (100% = éteint, 0% = plein). Ajouter <code>inverted: true</code> dans le bloc <code>output: platform: ledc</code>.
+  </div>
+
+  <pre><code><span class="key">output</span>:
+  - <span class="key">platform</span>: <span class="str">ledc</span>
+    <span class="key">pin</span>: <span class="num">GPIO4</span>
+    <span class="key">id</span>: backlight_pwm
+    <span class="key">frequency</span>: <span class="str">5000Hz</span>
+    <span class="key">inverted</span>: <span class="bool">true</span>    <span class="comment"># OBLIGATOIRE — backlight active-low sur ce board</span></code></pre>
+
+  <h3>Timing RGB</h3>
+  <div class="card" style="margin:1rem 0">
+    <table>
+      <tr><td>HSync pulse / back / front porch</td><td>10 / 10 / 20</td></tr>
+      <tr><td>VSync pulse / back / front porch</td><td>10 / 10 / 10</td></tr>
+      <tr><td>PCLK</td><td>16 MHz, non inversé</td></tr>
+      <tr><td>Pixel mode</td><td>16 bit</td></tr>
+      <tr><td>invert_colors</td><td>false</td></tr>
+    </table>
+  </div>
+
+  <div class="alert info">
+    <strong>GT911 — composant externe requis</strong>
+    Le driver GT911 officiel ne supporte pas ce board sans patch. Utiliser la PR #14193 :<br>
+    <code>source: github://pr#14193</code> avec <code>components: [gt911]</code>
+  </div>
+
+  <!-- ─── AUDIO ─────────────────────────────────────────────────────── -->
+  <h2 id="audio">Configuration audio I2S</h2>
+
+  <div class="alert warn">
+    <strong>Ampli speaker désactivé par défaut</strong>
+    TCA9554 EXIO3 doit être mis HIGH au boot. Sans <code>output.turn_on: speaker_amp_enable</code> dans <code>on_boot priority: -200</code>, aucun son ne sort même si l'ES8311 envoie de l'audio.
+  </div>
+
+  <pre><code><span class="key">i2s_audio</span>:
+  - <span class="key">id</span>: i2s_bus
+    <span class="key">i2s_lrclk_pin</span>: <span class="num">GPIO7</span>
+    <span class="key">i2s_bclk_pin</span>:  <span class="num">GPIO16</span>
+    <span class="key">i2s_mclk_pin</span>:  <span class="num">GPIO5</span>
+
+<span class="key">audio_dac</span>:           <span class="comment"># ES8311 speaker</span>
+  - <span class="key">platform</span>: <span class="str">es8311</span>
+    <span class="key">id</span>: es8311_codec
+    <span class="key">address</span>: <span class="hex">0x18</span>
+    <span class="key">bits_per_sample</span>: <span class="str">16bit</span>
+    <span class="key">sample_rate</span>: <span class="num">16000</span>
+    <span class="key">use_mclk</span>: <span class="bool">true</span>
+
+<span class="key">audio_adc</span>:           <span class="comment"># ES7210 microphone</span>
+  - <span class="key">platform</span>: <span class="str">es7210</span>
+    <span class="key">id</span>: es7210_codec
+    <span class="key">address</span>: <span class="hex">0x40</span>
+    <span class="key">bits_per_sample</span>: <span class="str">16bit</span>
+    <span class="key">sample_rate</span>: <span class="num">16000</span>
+    <span class="key">mic_gain</span>: <span class="str">33db</span>
+
+<span class="key">microphone</span>:
+  - <span class="key">platform</span>: <span class="str">i2s_audio</span>
+    <span class="key">i2s_audio_id</span>: i2s_bus
+    <span class="key">i2s_din_pin</span>: <span class="num">GPIO15</span>
+    <span class="key">adc_type</span>: <span class="str">external</span>
+    <span class="key">pdm</span>: <span class="bool">false</span>
+    <span class="key">channel</span>: <span class="str">left</span>
+
+<span class="key">speaker</span>:
+  - <span class="key">platform</span>: <span class="str">i2s_audio</span>
+    <span class="key">i2s_audio_id</span>: i2s_bus
+    <span class="key">i2s_dout_pin</span>: <span class="num">GPIO6</span>
+    <span class="key">dac_type</span>: <span class="str">external</span>
+    <span class="key">channel</span>: <span class="str">mono</span></code></pre>
+
+  <!-- ─── VOICE ─────────────────────────────────────────────────────── -->
+  <h2 id="voice">Voice Satellite — pipeline I2S partagé</h2>
+
+  <h3>Cycle vocal complet</h3>
+  <div class="flow">
+    <div class="flow-step"><span class="flow-icon">💤</span><div class="flow-text"><strong>Veille</strong> — micro_wake_word actif, bus I2S côté mic</div></div>
+    <div class="flow-step"><span class="flow-icon">👂</span><div class="flow-text"><strong>Wake word détecté</strong> — écran allumé, barre animée, voice_assistant.start</div></div>
+    <div class="flow-step"><span class="flow-icon">🎙️</span><div class="flow-text"><strong>on_listening</strong> — STT : écoute et envoi audio à HA</div></div>
+    <div class="flow-step"><span class="flow-icon">🧠</span><div class="flow-text"><strong>on_tts_stream_start</strong> — mww stoppé, bus I2S libéré, speaker démarré, volume appliqué</div></div>
+    <div class="flow-step"><span class="flow-icon">🔊</span><div class="flow-text"><strong>TTS joué</strong> — speaker utilise le bus I2S</div></div>
+    <div class="flow-step"><span class="flow-icon">✅</span><div class="flow-text"><strong>on_idle</strong> — speaker arrêté, bus I2S libre → mww redémarre. Jamais on_end ni on_tts_stream_end !</div></div>
+  </div>
+
+  <div class="alert danger">
+    <strong>Ne pas relancer mww dans on_end ou on_tts_stream_end</strong>
+    Ces callbacks se déclenchent avant que le speaker ait fini de jouer. Le bus I2S est encore occupé — le driver microphone échoue avec "Driver failed to start; retrying". Utiliser exclusivement <code>on_idle</code>.
+  </div>
+
+  <pre><code><span class="key">voice_assistant</span>:
+  <span class="key">id</span>: va
+  <span class="key">microphone</span>: board_mic
+  <span class="key">speaker</span>: board_speaker
+  <span class="key">micro_wake_word</span>: mww
+  <span class="key">noise_suppression_level</span>: <span class="num">2</span>
+  <span class="key">auto_gain</span>: <span class="str">31dBFS</span>
+  <span class="key">volume_multiplier</span>: <span class="num">4.0</span>
+
+  <span class="key">on_client_connected</span>:
+    - <span class="key">if</span>:
+        <span class="key">condition</span>:
+          <span class="key">lambda</span>: <span class="str">'return id(switch_microphone).state;'</span>
+        <span class="key">then</span>:
+          - <span class="key">micro_wake_word.start</span>: { <span class="key">id</span>: mww }
+
+  <span class="key">on_client_disconnected</span>:
+    - <span class="key">micro_wake_word.stop</span>: { <span class="key">id</span>: mww }
+    - <span class="key">voice_assistant.stop</span>:
+
+  <span class="key">on_tts_stream_start</span>:
+    - <span class="key">micro_wake_word.stop</span>: { <span class="key">id</span>: mww }   <span class="comment"># libère le bus I2S</span>
+    - <span class="key">lambda</span>: <span class="str">'id(es8311_codec).set_volume(id(speaker_volume));'</span>
+    - <span class="key">audio_dac.mute_off</span>: { <span class="key">id</span>: es8311_codec }
+
+  <span class="key">on_tts_stream_end</span>:          <span class="comment"># UI uniquement — PAS de mww.start ici</span>
+    - <span class="key">lvgl.label.update</span>: { <span class="key">id</span>: lbl_status, <span class="key">text</span>: <span class="str">"En veille"</span> }
+
+  <span class="key">on_end</span>:                     <span class="comment"># UI uniquement — PAS de mww.start ici</span>
+    - <span class="key">lambda</span>: <span class="str">'id(is_listening) = false; lv_obj_add_flag(id(bar_listening), LV_OBJ_FLAG_HIDDEN);'</span>
+    - <span class="key">lvgl.label.update</span>: { <span class="key">id</span>: lbl_status, <span class="key">text</span>: <span class="str">"En veille"</span> }
+
+  <span class="key">on_idle</span>:                    <span class="comment"># speaker vraiment arrêté → bus I2S libre</span>
+    - <span class="key">if</span>:
+        <span class="key">condition</span>:
+          <span class="key">lambda</span>: <span class="str">'return id(switch_microphone).state;'</span>
+        <span class="key">then</span>:
+          - <span class="key">micro_wake_word.start</span>: { <span class="key">id</span>: mww }
+
+  <span class="key">on_error</span>:
+    - <span class="key">lambda</span>: <span class="str">'id(is_listening) = false; lv_obj_add_flag(id(bar_listening), LV_OBJ_FLAG_HIDDEN);'</span>
+    - <span class="key">delay</span>: <span class="str">1000ms</span>
+    - <span class="key">if</span>:
+        <span class="key">condition</span>:
+          <span class="key">lambda</span>: <span class="str">'return id(switch_microphone).state;'</span>
+        <span class="key">then</span>:
+          - <span class="key">micro_wake_word.start</span>: { <span class="key">id</span>: mww }</code></pre>
+
+  <!-- ─── LVGL ──────────────────────────────────────────────────────── -->
+  <h2 id="lvgl">Interface LVGL</h2>
+
+  <p>L'interface utilise LVGL avec deux pages et des polices Google Fonts (Montserrat) incluant les glyphes accentués français.</p>
+
+  <div class="alert warn">
+    <strong>Polices avec accents</strong>
+    Les polices Montserrat intégrées d'ESPHome sont ASCII uniquement. Pour afficher é, è, ç, etc., utiliser <code>gfonts://Montserrat</code> avec un champ <code>glyphs:</code> listant explicitement chaque caractère accentué utilisé.
+  </div>
+
+  <h3>Page principale</h3>
+  <table class="plain">
+    <tr><th>Widget</th><th>Description</th></tr>
+    <tr><td>lbl_time</td><td>Heure HH:MM, police 48pt, synchronisée NTP via HA</td></tr>
+    <tr><td>lbl_wifi</td><td>Indicateur WiFi (WiFi +++ / ++- / ---) mis à jour par le capteur wifi_signal</td></tr>
+    <tr><td>arc_volume</td><td>Arc 280×280 centré, valeur 0–100, indicateur bleu #38bdf8</td></tr>
+    <tr><td>lbl_status</td><td>État du satellite : En veille / En écoute / Répond / Erreur (traduit)</td></tr>
+    <tr><td>lbl_volume_pct</td><td>Pourcentage du volume en bleu sous l'arc</td></tr>
+    <tr><td>bar_listening</td><td>Barre 440×8px en bas, cachée au repos, animée pendant l'écoute (100ms interval)</td></tr>
+    <tr><td>btn_settings</td><td>Bouton haut-droite → navigation vers settings_page</td></tr>
+  </table>
+
+  <h3>Page paramètres</h3>
+  <table class="plain">
+    <tr><th>Élément</th><th>Description</th></tr>
+    <tr><td>Bouton retour</td><td>Retourne à main_page</td></tr>
+    <tr><td>slider_brightness</td><td>Luminosité 10–100%, appliquée en temps réel sur LEDC</td></tr>
+    <tr><td>Veille écran</td><td>4 boutons : Jamais / 1 min / 5 min / 30 min — bouton actif en bleu</td></tr>
+    <tr><td>Langue</td><td>Boutons Français / English — voir section i18n</td></tr>
+    <tr><td>lbl_settings_ssid</td><td>SSID WiFi actuel</td></tr>
+    <tr><td>lbl_settings_ip</td><td>Adresse IP actuelle</td></tr>
+  </table>
+
+  <h3>Barre d'écoute animée</h3>
+  <pre><code><span class="comment"># Animation pulsée — interval 100ms</span>
+<span class="key">interval</span>:
+  - <span class="key">interval</span>: <span class="str">100ms</span>
+    <span class="key">then</span>:
+      - <span class="key">if</span>:
+          <span class="key">condition</span>:
+            <span class="key">lambda</span>: <span class="str">'return id(is_listening);'</span>
+          <span class="key">then</span>:
+            - <span class="key">lambda</span>: |-
+                id(anim_val) += id(anim_dir) * 10;
+                if (id(anim_val) &gt;= 100) { id(anim_val) = 100; id(anim_dir) = -1; }
+                if (id(anim_val) &lt;= 0)   { id(anim_val) = 0;   id(anim_dir) = 1; }
+                lv_bar_set_value(id(bar_listening), id(anim_val), LV_ANIM_OFF);</code></pre>
+
+  <!-- ─── BUTTONS ────────────────────────────────────────────────────── -->
+  <h2 id="buttons">Boutons physiques et volume</h2>
+
+  <p>Le volume est contrôlé par deux boutons physiques et synchronisé avec l'entité HA <code>number_volume</code> dans les deux sens.</p>
+
+  <table class="plain">
+    <tr><th>Bouton</th><th>GPIO</th><th>Configuration</th></tr>
+    <tr><td>Vol Down</td><td>GPIO0</td><td>INPUT_PULLUP, inverted: true, delayed_on: 20ms</td></tr>
+    <tr><td>Vol Up</td><td>TCA9554 EXIO4</td><td>input: true, inverted: true, delayed_on: 20ms</td></tr>
+  </table>
+
+  <div class="alert info">
+    <strong>GPIO0 — strapping pin</strong>
+    GPIO0 est un strapping pin ESP32-S3 (warning au boot : normal). Il fonctionne correctement comme bouton en mode run.
+  </div>
+
+  <pre><code><span class="key">binary_sensor</span>:
+  - <span class="key">platform</span>: <span class="str">gpio</span>
+    <span class="key">pin</span>: { <span class="key">number</span>: <span class="num">GPIO0</span>, <span class="key">mode</span>: INPUT_PULLUP, <span class="key">inverted</span>: <span class="bool">true</span> }
+    <span class="key">name</span>: <span class="str">"Button Vol Down"</span>
+    <span class="key">filters</span>:
+      - <span class="key">delayed_on</span>: <span class="str">20ms</span>
+    <span class="key">on_press</span>:
+      - <span class="key">lambda</span>: |-
+          float v = id(speaker_volume) - 0.1f;
+          if (v &lt; 0.1f) v = 0.1f;
+          id(speaker_volume) = v;
+          id(es8311_codec).set_volume(v);
+          id(number_volume).publish_state(v * 100.0f);  <span class="comment"># sync HA</span>
+      - <span class="key">lvgl.arc.update</span>: { <span class="key">id</span>: arc_volume, <span class="key">value</span>: <span class="str">!lambda 'return (int)(id(speaker_volume)*100);'</span> }
+      - <span class="key">lvgl.label.update</span>: { <span class="key">id</span>: lbl_volume_pct, <span class="key">text</span>: <span class="str">!lambda 'return to_string((int)(id(speaker_volume)*100))+"%";'</span> }
+
+  - <span class="key">platform</span>: <span class="str">gpio</span>
+    <span class="key">pin</span>:
+      <span class="key">pca9554</span>: expander
+      <span class="key">number</span>: <span class="num">4</span>
+      <span class="key">mode</span>: { <span class="key">input</span>: <span class="bool">true</span> }
+      <span class="key">inverted</span>: <span class="bool">true</span>
+    <span class="key">name</span>: <span class="str">"Button Vol Up"</span>
+    <span class="comment"># ... même structure que Vol Down</span></code></pre>
+
+  <!-- ─── HA ENTITIES ───────────────────────────────────────────────── -->
+  <h2 id="ha">Entités Home Assistant</h2>
+
+  <p>Le device expose 5 entités contrôlables depuis HA, toutes synchronisées avec l'état physique au boot.</p>
+
+  <table class="plain">
+    <tr><th>Entité</th><th>Type</th><th>Plage / Options</th><th>Description</th></tr>
+    <tr><td>Volume</td><td><code>number</code> (slider)</td><td>10–100 %, pas 5</td><td>Volume speaker, bidirectionnel avec boutons physiques</td></tr>
+    <tr><td>Langue</td><td><code>select</code></td><td>Français / English</td><td>Bascule l'interface et les états vocaux</td></tr>
+    <tr><td>Ecran tactile</td><td><code>switch</code></td><td>ON / OFF</td><td>Désactive les événements touch (veille/réveil)</td></tr>
+    <tr><td>Microphone</td><td><code>switch</code></td><td>ON / OFF</td><td>Arrête/démarre micro_wake_word et voice_assistant</td></tr>
+    <tr><td>Display Backlight</td><td><code>light</code></td><td>0–100 %</td><td>Luminosité depuis HA</td></tr>
+  </table>
+
+  <div class="alert info">
+    <strong>Synchronisation au boot</strong>
+    Le global <code>speaker_volume</code> (restore_value: true) est la source de vérité pour le volume. Au boot (priority: -200), <code>number_volume.publish_state()</code> et <code>select_language.publish_state()</code> synchronisent les entités HA avec les valeurs restaurées depuis la flash.
+  </div>
+
+  <pre><code><span class="key">select</span>:
+  - <span class="key">platform</span>: <span class="str">template</span>
+    <span class="key">name</span>: <span class="str">"Langue"</span>
+    <span class="key">id</span>: select_language
+    <span class="key">icon</span>: <span class="str">mdi:translate</span>
+    <span class="key">options</span>: [<span class="str">"Français"</span>, <span class="str">"English"</span>]
+    <span class="key">optimistic</span>: <span class="bool">true</span>
+    <span class="key">on_value</span>:
+      - <span class="key">lambda</span>: <span class="str">'id(language) = (x == "Français") ? 0 : 1;'</span>
+      - <span class="key">script.execute</span>: script_lang_refresh
+
+<span class="key">number</span>:
+  - <span class="key">platform</span>: <span class="str">template</span>
+    <span class="key">name</span>: <span class="str">"Volume"</span>
+    <span class="key">id</span>: number_volume
+    <span class="key">icon</span>: <span class="str">mdi:volume-high</span>
+    <span class="key">min_value</span>: <span class="num">10</span>
+    <span class="key">max_value</span>: <span class="num">100</span>
+    <span class="key">step</span>: <span class="num">5</span>
+    <span class="key">unit_of_measurement</span>: <span class="str">"%"</span>
+    <span class="key">mode</span>: <span class="str">slider</span>
+    <span class="key">optimistic</span>: <span class="bool">true</span>
+    <span class="key">set_action</span>:
+      - <span class="key">lambda</span>: |-
+          id(speaker_volume) = x / 100.0f;
+          id(es8311_codec).set_volume(id(speaker_volume));
+
+<span class="key">switch</span>:
+  - <span class="key">platform</span>: <span class="str">template</span>
+    <span class="key">name</span>: <span class="str">"Ecran tactile"</span>
+    <span class="key">id</span>: switch_touchscreen
+    <span class="key">restore_mode</span>: <span class="str">RESTORE_DEFAULT_ON</span>
+    <span class="key">optimistic</span>: <span class="bool">true</span>
+  - <span class="key">platform</span>: <span class="str">template</span>
+    <span class="key">name</span>: <span class="str">"Microphone"</span>
+    <span class="key">id</span>: switch_microphone
+    <span class="key">restore_mode</span>: <span class="str">RESTORE_DEFAULT_ON</span>
+    <span class="key">optimistic</span>: <span class="bool">true</span>
+    <span class="key">on_turn_on</span>:
+      - <span class="key">micro_wake_word.start</span>: { <span class="key">id</span>: mww }
+    <span class="key">on_turn_off</span>:
+      - <span class="key">voice_assistant.stop</span>:
+      - <span class="key">micro_wake_word.stop</span>: { <span class="key">id</span>: mww }</code></pre>
+
+  <!-- ─── I18N ──────────────────────────────────────────────────────── -->
+  <h2 id="i18n">Internationalisation FR/EN</h2>
+
+  <p>Un global <code>language</code> (int, 0=FR, 1=EN, restore_value: true) et un script <code>script_lang_refresh</code> centralisent toutes les mises à jour de labels. La langue est persistée en flash et restaurée au boot.</p>
+
+  <table class="plain">
+    <tr><th>Label ID</th><th>Français</th><th>English</th></tr>
+    <tr><td>lbl_btn_settings</td><td>Param</td><td>Settings</td></tr>
+    <tr><td>lbl_btn_back</td><td>&lt; Retour</td><td>&lt; Back</td></tr>
+    <tr><td>lbl_settings_title</td><td>Parametres</td><td>Settings</td></tr>
+    <tr><td>lbl_brightness_title</td><td>Luminosite</td><td>Brightness</td></tr>
+    <tr><td>lbl_ww_title</td><td>Sensibilite WW</td><td>Wake Word</td></tr>
+    <tr><td>lbl_sleep_title</td><td>Veille ecran</td><td>Screen sleep</td></tr>
+    <tr><td>lbl_sleep_never</td><td>Jamais</td><td>Never</td></tr>
+    <tr><td>lbl_lang_title</td><td>Langue</td><td>Language</td></tr>
+    <tr><td>lbl_status</td><td>En veille / En ecoute / Repond / Erreur</td><td>Standby / Listening / Answering / Error</td></tr>
+  </table>
+
+  <pre><code><span class="key">script</span>:
+  - <span class="key">id</span>: script_lang_refresh
+    <span class="key">then</span>:
+      - <span class="key">lvgl.label.update</span>:
+          <span class="key">id</span>: lbl_status
+          <span class="key">text</span>: <span class="str">!lambda 'return std::string(id(language)==0 ? "En veille" : "Standby");'</span>
+      <span class="comment"># ... idem pour tous les labels statiques</span></code></pre>
+
+  <div class="alert warn">
+    <strong>std::string obligatoire dans les lambdas text:</strong>
+    <code>return std::string(id(language)==0 ? "FR" : "EN");</code><br>
+    Un simple ternaire retourne <code>const char*</code> et provoque une erreur de compilation (<code>request for member 'c_str'</code>).
+  </div>
+
+  <!-- ─── SLEEP ─────────────────────────────────────────────────────── -->
+  <h2 id="sleep">Veille écran</h2>
+
+  <p>Un interval de 10s surveille l'inactivité et éteint le rétroéclairage. Le réveil peut se faire par toucher ou par détection de wake word.</p>
+
+  <table class="plain">
+    <tr><th>Timeout</th><th>Valeur</th></tr>
+    <tr><td>Jamais</td><td><code>screen_timeout_sec = 0</code></td></tr>
+    <tr><td>1 min (défaut)</td><td><code>screen_timeout_sec = 60</code></td></tr>
+    <tr><td>5 min</td><td><code>screen_timeout_sec = 300</code></td></tr>
+    <tr><td>30 min</td><td><code>screen_timeout_sec = 1800</code></td></tr>
+  </table>
+
+  <pre><code><span class="comment"># Vérification toutes les 10s</span>
+<span class="key">interval</span>:
+  - <span class="key">interval</span>: <span class="str">10s</span>
+    <span class="key">then</span>:
+      - <span class="key">lambda</span>: |-
+          if (id(screen_timeout_sec) == 0 || !id(screen_on)) return;
+          if (millis() - id(last_touch_ms) &gt; (uint32_t)id(screen_timeout_sec) * 1000UL) {
+            id(screen_on) = false;
+            auto call = id(display_backlight).make_call();
+            call.set_state(false);
+            call.perform();
+          }
+
+<span class="comment"># Réveil sur toucher (vérifie switch_touchscreen)</span>
+<span class="key">touchscreen</span>:
+  <span class="key">on_touch</span>:
+    - <span class="key">lambda</span>: |-
+        if (!id(switch_touchscreen).state) return;
+        id(last_touch_ms) = millis();
+        if (!id(screen_on)) {
+          id(screen_on) = true;
+          auto call = id(display_backlight).make_call();
+          call.set_state(true);
+          call.set_brightness(id(screen_brightness));
+          call.perform();
+        }
+
+<span class="comment"># Réveil sur wake word (même logique)</span>
+<span class="key">micro_wake_word</span>:
+  <span class="key">on_wake_word_detected</span>:
+    - <span class="key">lambda</span>: |-
+        id(last_touch_ms) = millis();
+        if (!id(screen_on)) {
+          id(screen_on) = true;
+          auto call = id(display_backlight).make_call();
+          call.set_state(true);
+          call.set_brightness(id(screen_brightness));
+          call.perform();
+        }
+        id(is_listening) = true;
+        lv_obj_clear_flag(id(bar_listening), LV_OBJ_FLAG_HIDDEN);</code></pre>
+
+  <!-- ─── TIPS ──────────────────────────────────────────────────────── -->
+  <h2 id="tips">Dépannage</h2>
+
+  <h3>Écran noir au démarrage</h3>
+  <ul>
+    <li>Vérifier que <code>interface: software</code> est présent dans le bloc <code>spi:</code></li>
+    <li>Vérifier que <code>on_boot priority: 200</code> appelle <code>-&gt;setup()</code> sur les 3 pins PCA9554 avant le bit-bang</li>
+  </ul>
+
+  <h3>Luminosité inversée (100% = éteint)</h3>
+  <ul>
+    <li>Ajouter <code>inverted: true</code> sur le output LEDC GPIO4</li>
+  </ul>
+
+  <h3>Aucun son du speaker</h3>
+  <ul>
+    <li>Vérifier que <code>output.turn_on: speaker_amp_enable</code> est appelé dans <code>on_boot priority: -200</code></li>
+    <li>L'ES8311 peut démarrer muté — appeler <code>audio_dac.mute_off</code> dans <code>on_tts_stream_start</code></li>
+  </ul>
+
+  <h3>Erreurs "Driver failed to start; retrying"</h3>
+  <ul>
+    <li>mww est relancé trop tôt (bus I2S encore occupé par le speaker)</li>
+    <li>Utiliser <code>on_idle</code> uniquement pour relancer mww — jamais <code>on_end</code> ni <code>on_tts_stream_end</code></li>
+  </ul>
+
+  <h3>Wake word ne détecte pas</h3>
+  <ul>
+    <li>Baisser <code>probability_cutoff</code> à 0.5 pour augmenter la sensibilité</li>
+    <li>Parler à 20–40 cm du device</li>
+    <li>Vérifier que le switch "Microphone" est ON dans HA</li>
+  </ul>
+
+  <h3>HA répond "Désolé, je n'ai pas compris"</h3>
+  <ul>
+    <li>La STT fonctionne (vérifiable dans les logs : <code>Speech recognised as: ...</code>)</li>
+    <li>Le problème vient de l'agent de conversation "Home Assistant" qui ne comprend que les commandes domotiques précises</li>
+    <li>Utiliser un LLM (Ollama, etc.) comme agent de conversation pour la conversation libre</li>
+  </ul>
+
+  <h3>Entités "Wake word" et "Wake word 2" en erreur dans HA</h3>
+  <ul>
+    <li>Ces entités sont créées automatiquement par l'intégration Voice Satellite — non supprimables côté ESPHome</li>
+    <li>Les masquer dans HA : cliquer sur l'entité → icône crayon → Visibilité → Masqué</li>
+  </ul>
+
+  <h3>Accents non affichés à l'écran</h3>
+  <ul>
+    <li>Les polices intégrées d'ESPHome sont ASCII uniquement</li>
+    <li>Utiliser <code>gfonts://Montserrat</code> avec <code>glyphs:</code> incluant les caractères accentués : <code>éèêëàâùûüîïôçÉÈÊËÀ</code></li>
+  </ul>
+
+</div>
+
+<footer>
+  Waveshare ESP32-S3-Touch-LCD-4B — Guide ESPHome — Mis à jour le 14 mai 2026<br>
+  Réalisé avec Claude Sonnet 4.6 (Anthropic) — Licence MIT
+</footer>
+
+</body>
+</html>
